@@ -147,3 +147,42 @@ class DiligenciarMensualTests(BaseMagTestCase):
             EvaluacionResultado.objects.filter(subindicador=self.sub_mensual).exists()
         )
         self.assertEqual(EvaluacionResultadoDetalle.objects.count(), 0)
+
+
+class EvaluacionListadoTests(BaseMagTestCase):
+    """Listado: columna "Modificada" = lo más reciente entre la evaluación y sus resultados;
+    se ordena por esa fecha (la última tocada, arriba)."""
+
+    def setUp(self):
+        super().setUp()
+        self.login_admin()
+
+    def test_modificada_toma_el_ultimo_resultado_y_ordena(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from contenido.models import Dependencia, DependenciaModelo
+
+        vieja = self.crear_evaluacion()
+        otra = Dependencia.objects.create(nombre="Otra dependencia")
+        DependenciaModelo.objects.create(modelo=self.modelo, dependencia=otra, activo=True)
+        nueva = Evaluacion.objects.create(periodo=self.periodo, dependencia=otra,
+                                          modelo_evaluacion=self.modelo, categoria=self.categoria)
+        hace = timezone.now() - timedelta(days=10)
+        Evaluacion.objects.filter(pk=vieja.pk).update(creado_en=hace, actualizado_en=hace)
+        Evaluacion.objects.filter(pk=nueva.pk).update(actualizado_en=hace + timedelta(days=1))
+        # la evaluación más antigua recibe hoy un resultado -> pasa a ser la más reciente
+        res = EvaluacionResultado.objects.create(
+            evaluacion=vieja, subindicador=self.sub_directo, puntaje=Decimal("50"),
+            ponderacion=Decimal("5"), observaciones="")
+
+        resp = self.client.get(reverse("contenido:evaluacion_list"))
+        filas = list(resp.context["evaluaciones"])
+        self.assertEqual([e.pk for e in filas], [vieja.pk, nueva.pk])
+        self.assertEqual(filas[0].modificada, res.actualizado_en)
+        self.assertEqual(filas[1].modificada, hace + timedelta(days=1))  # sin resultados
+        html = resp.content.decode()
+        self.assertIn(">Modificada<", html)
+        self.assertNotIn(">Creada<", html)
+        self.assertNotIn('class="badge badge-azul"', html)  # Modelo sin sombreado azul

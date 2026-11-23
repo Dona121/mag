@@ -1022,7 +1022,7 @@ python manage.py test contenido --settings=mag.settings_test
 |---|---|
 | `tests/base.py` | Fixture común: árbol completo (Modelo→Pilar→Indicador→Subindicador→Criterio), Dependencia + `DependenciaModelo` activo, Categoría y Periodo con meses; helpers de login y de rol Evaluador |
 | `test_parametrizacion.py` | CRUD web de catálogos y de la estructura (modelo, pilar, indicador, subindicador, criterio) |
-| `test_evaluaciones.py` | Crear evaluación (deriva modelo activo, rechaza duplicado periodo+dependencia) y **diligenciar**: alta/edición/**borrado** de resultados directos y mensuales (incluye la **regresión** del borrado de puntaje directo) |
+| `test_evaluaciones.py` | Crear evaluación (deriva modelo activo, rechaza duplicado periodo+dependencia) y **diligenciar**: alta/edición/**borrado** de resultados directos y mensuales (incluye la **regresión** del borrado de puntaje directo); listado: "Modificada" = `Greatest(actualizado_en, Coalesce(Max(resultados.actualizado_en), actualizado_en))` y orden por esa fecha |
 | `test_periodos.py` | Activar/desactivar, publicar/despublicar y umbral/vigencia (solo por POST) |
 | `test_acceso.py` | Login requerido, restricciones del rol Evaluador (middleware deny-by-default), reporte público anónimo y generación de Excel/PDF |
 | `test_modelos_orm.py` | Borrado + cascada y restricciones de integridad (unique constraints, `clean()`) directamente sobre el ORM — el *Delete* que la capa web no expone |

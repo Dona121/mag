@@ -27,7 +27,8 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Count, F, Min, Prefetch, Sum
+from django.db.models import Count, F, Max, Min, Prefetch, Sum
+from django.db.models.functions import Coalesce, Greatest
 from django.http import Http404, HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
@@ -1812,8 +1813,17 @@ class EvaluacionListView(LoginRequiredMixin, ListView):
             Evaluacion.objects
             .filter(periodo__activo=True)
             .select_related("periodo", "dependencia", "modelo_evaluacion")
-            .annotate(suma_ponderacion=Sum("evaluacionresultado__ponderacion"))
-            .order_by("-creado_en")
+            .annotate(
+                suma_ponderacion=Sum("evaluacionresultado__ponderacion"),
+                # Última modificación: lo más reciente entre la evaluación (observaciones
+                # generales, "cuenta en resultados") y sus resultados (cada guardado de la
+                # matriz). Coalesce porque en SQLite Greatest con un NULL devuelve NULL.
+                modificada=Greatest(
+                    "actualizado_en",
+                    Coalesce(Max("evaluacionresultado__actualizado_en"), "actualizado_en"),
+                ),
+            )
+            .order_by("-modificada", "-creado_en")
         )
 
 

@@ -55,7 +55,7 @@ tr.eval-inactiva .semaforo { opacity: .55; }
                 <th>Dependencia</th>
                 <th>Modelo</th>
                 <th style="width:140px;">Resultado</th>
-                <th style="width:200px;">Creada</th>
+                <th style="width:200px;">Modificada</th>
                 <th style="width:1%; white-space:nowrap;">Acciones</th>
             </tr>
         </thead>
@@ -64,7 +64,7 @@ tr.eval-inactiva .semaforo { opacity: .55; }
             <tr{% if not e.activa %} class="eval-inactiva"{% endif %}>
                 <td><strong>{{ e.periodo }}</strong></td>
                 <td>{{ e.dependencia }}</td>
-                <td><span class="badge badge-azul">{{ e.modelo_evaluacion }}</span></td>
+                <td><strong>{{ e.modelo_evaluacion }}</strong></td>
                 <td>
                     {% if e.suma_ponderacion %}
                         {% if e.suma_ponderacion >= 60 %}
@@ -76,7 +76,7 @@ tr.eval-inactiva .semaforo { opacity: .55; }
                         <span class="semaforo semaforo-pendiente">Sin diligenciar</span>
                     {% endif %}
                 </td>
-                <td>{{ e.creado_en|date:"d M Y, H:i" }}</td>
+                <td>{{ e.modificada|date:"d M Y, H:i" }}</td>
                 <td>
                     <div class="acciones-eval">
                         <a class="btn btn-sm btn-primario"

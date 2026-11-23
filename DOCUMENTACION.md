@@ -638,6 +638,14 @@ público, el reporte muestra el aviso correspondiente.
     encabezado (Categoría, Dependencia, Periodo, Versión), pilares, indicadores, fila de total y
     observaciones generales. Se mantienen el título y la cabecera de la tabla (verde oscuro con
     letra blanca). El PDF no cambia.
+39. **Evaluaciones:** la columna Modelo sin sombreado azul (texto en negrilla) y la columna
+    **"Creada" pasa a "Modificada"**: lo más reciente entre `Evaluacion.actualizado_en`
+    (observaciones generales, Excluir/Incluir) y el `actualizado_en` de sus resultados (cada
+    guardado de la matriz, aunque no cambie ningún valor). El listado se ordena por esa fecha.
+40. **Diligenciar:** sin la tarjeta "Meses del periodo" y sin las banderillas de color a la
+    izquierda de las tarjetas y de los avisos (permisos y "no cuenta en resultados"); los avisos
+    conservan su fondo de color. **Reportes:** sin la barrita verde junto a "Filtro" y
+    "Dependencias".
 
 ---
 
@@ -1069,7 +1077,7 @@ almacenamiento estático sin *manifest* (no exige `collectstatic`).
 |---|---|
 | `tests/base.py` | Fixture común: árbol completo (Modelo→Pilar→Indicador→Subindicador→Criterio), Dependencia con modelo activo, Categoría y Periodo con meses; helpers |
 | `test_parametrizacion.py` | CRUD web de catálogos y estructura |
-| `test_evaluaciones.py` | Crear evaluación + diligenciar (alta/edición/**borrado** de resultados directos y mensuales; **regresión** del borrado de puntaje directo) |
+| `test_evaluaciones.py` | Crear evaluación + diligenciar (alta/edición/**borrado** de resultados directos y mensuales; **regresión** del borrado de puntaje directo); listado con columna "Modificada" (último resultado) y orden por esa fecha |
 | `test_periodos.py` | Activar/desactivar, publicar/despublicar, umbral/vigencia (solo por POST) |
 | `test_acceso.py` | Login requerido, restricciones del rol Evaluador, reporte público anónimo y generación Excel/PDF |
 | `test_modelos_orm.py` | Borrado + cascada y restricciones de integridad (unique, `clean()`) a nivel ORM |

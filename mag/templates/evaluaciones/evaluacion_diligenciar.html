@@ -14,7 +14,6 @@
 .matriz-meta .meta-item {
     background: var(--blanco);
     border: 1px solid var(--gris-claro);
-    border-left: 4px solid var(--verde-primario);
     padding: 10px 14px;
     border-radius: 6px;
 }
@@ -250,9 +249,9 @@ table.matriz tr.fila-activa td:not(.col-pilar):not(.col-indicador) {
     padding: 11px 14px; border-radius: 6px; margin-bottom: 16px;
     font-size: 13px; border: 1px solid var(--gris-claro);
 }
-.banner-permisos.ok   { border-left: 4px solid var(--verde-primario); background: var(--verde-claro); color: var(--verde-superficie); }
-.banner-permisos.info { border-left: 4px solid var(--azul); background: rgba(11,114,171,.08); color: var(--azul); }
-.banner-permisos.warn { border-left: 4px solid var(--naranja); background: #fff5e0; color: #a36a00; }
+.banner-permisos.ok   { background: var(--verde-claro); color: var(--verde-superficie); }
+.banner-permisos.info { background: rgba(11,114,171,.08); color: var(--azul); }
+.banner-permisos.warn { background: #fff5e0; color: #a36a00; }
 .banner-permisos strong { font-weight: 800; }
 
 .col-indicador .edit-tag,
@@ -306,12 +305,6 @@ table.matriz tr.fila-solo-lectura .col-sub { opacity: .85; }
     <div class="meta-item">
         <small>Modelo de evaluación</small>
         <strong>{{ evaluacion.modelo_evaluacion }} (v{{ evaluacion.modelo_evaluacion.version }})</strong>
-    </div>
-    <div class="meta-item">
-        <small>Meses del periodo</small>
-        <strong>
-            {% for n, lbl in meses_aplicables %}{{ lbl }}{% if not forloop.last %} · {% endif %}{% endfor %}
-        </strong>
     </div>
 </div>
 
