@@ -293,8 +293,11 @@ class PeriodoAdmin(ModelAdmin):
 
 @admin.register(Evaluacion)
 class EvaluacionAdmin(ModelAdmin):
-    list_display = ("periodo", "dependencia", "categoria", "modelo_evaluacion", "creado_en")
-    list_filter = ("periodo", "categoria", "dependencia", "modelo_evaluacion")
+    list_display = ("periodo", "dependencia", "categoria", "modelo_evaluacion", "activa", "creado_en")
+    list_filter = ("activa", "periodo", "categoria", "dependencia", "modelo_evaluacion")
+    # Permite activar/inactivar también evaluaciones de periodos cerrados, que no salen en el
+    # listado operativo del panel (/evaluaciones/ solo muestra periodos activos).
+    list_editable = ("activa",)
     search_fields = (
         "periodo__nombre",
         "dependencia__nombre",
@@ -306,7 +309,7 @@ class EvaluacionAdmin(ModelAdmin):
     fieldsets = (
         (
             "Identificacion",
-            {"fields": ("periodo", "dependencia", "categoria", "modelo_evaluacion")},
+            {"fields": ("periodo", "dependencia", "categoria", "modelo_evaluacion", "activa")},
         ),
         ("Observaciones generales", {"fields": ("observaciones",)}),
         (

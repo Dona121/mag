@@ -238,8 +238,6 @@
         .stat-card .stat-label { font-size: 11px; color: var(--gris-medio); text-transform: uppercase; letter-spacing: .5px; font-weight: 600; }
         .stat-card .stat-value { font-size: 26px; font-weight: 800; color: var(--gris-oscuro); line-height: 1.1; margin-top: 4px; }
 
-        footer.pie { border-top: 2px solid var(--verde-primario); background: var(--blanco); padding: 10px 28px; color: var(--gris-medio); font-size: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; flex: none; }
-        footer.pie strong { color: var(--verde-superficie); font-weight: 700; }
 
         .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 90; opacity: 0; transition: opacity var(--transicion); }
         body.sidebar-abierto-mobile .sidebar-backdrop { display: block; opacity: 1; }
@@ -464,11 +462,6 @@
 
             {% block contenido %}{% endblock %}
         </main>
-
-        <footer class="pie">
-            <span>© {% now "Y" %} <strong>Gobernación de Sucre</strong> - Modelo de Alta Gerencia</span>
-            <span>v1.0</span>
-        </footer>
     </div>
 
     <script>

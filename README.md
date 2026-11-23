@@ -117,7 +117,7 @@ Detalle en `NOTAS_TECNICAS.md` (Parte VII) y `DOCUMENTACION.md` (§16).
 | `/dashboard/`, `/dashboard/{desempeno,ranking,variaciones}/` | login | Dashboard interno: 4 vistas del reporte **sin** restricción de periodo público (ve todos los periodos) |
 | `/reporte/`, `/reporte/{desempeno,ranking,variaciones}/` | **público** | Reporte de resultados: solo periodos marcados como públicos (filtros en sidebar izquierdo) |
 | `/reportes/` | login | **Reportes**: genera y descarga informes Excel/PDF por dependencia (filtros: versión, categoría, periodo, dependencia) |
-| `/evaluaciones/` | login | Listado de evaluaciones activas + diligenciamiento |
+| `/evaluaciones/` | login | Listado de evaluaciones de periodos abiertos + diligenciamiento; **Excluir / Incluir** de los resultados ("Cuenta en resultados") |
 | `/modelos/`, `/categorias/...`, `/periodos/` | login | Parametrización y operación |
 | `/admin/` | staff | Admin de Django (django-unfold) |
 

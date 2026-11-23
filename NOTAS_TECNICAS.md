@@ -185,6 +185,7 @@ class Evaluacion(Fechas):
     categoria         = models.ForeignKey(Categoria, on_delete=models.CASCADE,
                                           null=True, blank=False)   # clasificación congelada
     observaciones     = models.TextField(blank=True, default="", db_default="")  # generales
+    activa            = models.BooleanField(default=True, db_default=True)  # cuenta en resultados
 
     class Meta:
         constraints = [
@@ -210,6 +211,14 @@ class Evaluacion(Fechas):
   Como varias personas diligencian la misma evaluación, el guardado compara contra el texto
   que había al cargar la página y no sobrescribe si otra persona lo cambió entretanto
   (`_guardar_observaciones_generales`).
+- `activa` (migración 0022, nov-2026; en pantalla **"Cuenta en resultados"**): si es `False`
+  la evaluación se sigue diligenciando, pero no entra en ningún resultado. Todas las consultas
+  de analítica pasan por `_eval_kwargs`, que siempre añade `evaluacion__activa=True`; el
+  desempeño de una dependencia usa `_filtra_resultados`, que también lo filtra, y el informe
+  por dependencia lo exige al buscar la evaluación. Se cambia con `evaluacion_estado` (POST
+  `activa=1/0`, recibe el estado deseado y no lo alterna) o desde el admin (`list_editable`).
+  Al combinar condiciones sobre la relación inversa `Dependencia → evaluacion` se usa **un
+  solo** `filter()` para que todas las cumpla la misma evaluación.
 - Guarda `dependencia` **y** `modelo_evaluacion` por separado (no un FK al puente). Es
   **desnormalización deliberada** (patrón *snapshot*): la evaluación queda autónoma y el
   histórico no se rompe si luego se reasigna o borra la fila de `DependenciaModelo`.
@@ -1022,6 +1031,7 @@ python manage.py test contenido --settings=mag.settings_test
 | `test_imag_estructuras_mixtas.py` | Promedio por pilar en % de cumplimiento con estructuras de pesos distintos (no supera el peso; homogéneo sin cambios; ranking por pilar en la misma escala) |
 | `test_observaciones_generales.py` | Observaciones generales: se guardan sin puntajes, no pisan el aporte de otra persona, aviso de observación de subindicador descartada, permisos/login y salida en el informe Excel/PDF |
 | `test_reporte_ranking.py` | Reporte de Ranking en Excel: hoja = periodo, versión en fila 1, orden y desempate alfabético, igual al ranking del dashboard, "Todas las categorías", puesto real con dependencias marcadas |
+| `test_evaluacion_activa.py` | "Cuenta en resultados" (`Evaluacion.activa`): exclusión en IMAG, categoría, ranking, desempeño, filtros, dashboard, reporte público y reporte de ranking; interruptor solo para administradores |
 | `test_inicio_retirado.py` | Sin portada "Inicio": `/` y el login redirigen al Dashboard; el menú ya no la muestra |
 
 > **Nota de fidelidad:** un `<select>` real nunca envía cadena vacía, y `Evaluacion.save()`

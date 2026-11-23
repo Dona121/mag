@@ -52,20 +52,13 @@
 .rep-lista {
     max-height: 320px; overflow: auto; border: 1px solid var(--gris-claro); border-radius: var(--radio-base);
 }
-.rep-todas, .rep-row {
+.rep-row {
     display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer;
     border-bottom: 1px solid var(--gris-claro); font-size: 13.5px; color: var(--gris-oscuro);
     transition: background var(--transicion);
 }
 .rep-row:last-child { border-bottom: none; }
 .rep-row:hover { background: var(--verde-claro); }
-.rep-todas {
-    flex-direction: column; align-items: flex-start; gap: 2px;
-    background: var(--gris-fondo); border-bottom: 2px solid var(--gris-claro); cursor: default;
-}
-.rep-todas.on { background: var(--verde-claro); border-bottom-color: var(--verde-primario); }
-.rep-todas-t { font-weight: 700; color: var(--verde-superficie); }
-.rep-todas-s { font-size: 11px; color: var(--gris-medio); font-weight: 500; }
 .rep-row input { width: 16px; height: 16px; accent-color: var(--verde-primario); flex: none; }
 .rep-vacio { padding: 18px 14px; margin: 0; color: var(--gris-medio); font-size: 13px; font-style: italic; }
 
@@ -138,14 +131,13 @@
     .rep-membrete { position: static; order: -1; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .rep-todas, .rep-row, .rep-field select, .rep-seg span { transition: none; }
+    .rep-row, .rep-field select, .rep-seg span { transition: none; }
 }
 {% endblock %}
 
 {% block contenido %}
 <div class="seccion-titulo">
     <h1>Reportes</h1>
-    <span class="lead">Genera el informe de evaluación por dependencia (Excel o PDF) o el ranking de dependencias (Excel).</span>
 </div>
 
 <form id="rep-form" method="get" action="{% url 'contenido:reportes' %}" class="rep-grid">
@@ -193,10 +185,6 @@
                        aria-label="Buscar dependencia">
             </div>
             <div class="rep-lista" id="rep-lista" data-total="{{ dependencias|length }}">
-                <div class="rep-todas on" id="rep-todas">
-                    <span class="rep-todas-t" id="rep-todas-t">{% if tipo_ranking %}Todas - en una sola hoja{% else %}Todas - una hoja por cada una{% endif %}</span>
-                    <span class="rep-todas-s">Estado por defecto cuando no eliges ninguna.</span>
-                </div>
                 {% for d in dependencias %}
                 <label class="rep-row" data-nombre="{{ d.nombre|lower }}">
                     <input type="checkbox" name="dependencia" value="{{ d.pk }}" data-nombre="{{ d.nombre }}"
@@ -256,7 +244,6 @@
     if (!lista) return;
     const total  = parseInt(lista.dataset.total || '0', 10);
     const buscar = document.getElementById('rep-buscar');
-    const todas  = document.getElementById('rep-todas');
     const chips  = document.getElementById('rep-chips');
     const numEl  = document.getElementById('rep-num');
     const hojaEl = document.getElementById('rep-hojas');
@@ -267,7 +254,6 @@
     const fmtXls  = document.querySelector('input[name="formato"][value="excel"]');
     const hojaLbl = document.getElementById('rep-hojas-l');
     const memT    = document.getElementById('rep-mem-t');
-    const todasT  = document.getElementById('rep-todas-t');
     const btnGen  = document.getElementById('rep-generar');
 
     function marcadas() { return boxes.filter(b => b.checked); }
@@ -279,7 +265,6 @@
         if (r && fmtPdf.checked) { fmtXls.checked = true; }
         fmtPdf.disabled = r;
         memT.textContent = (r ? 'RANKING' : 'INFORME') + ' - MODELO DE ALTA GERENCIA';
-        todasT.textContent = r ? 'Todas - en una sola hoja' : 'Todas - una hoja por cada una';
         btnGen.textContent = r ? 'Generar ranking' : 'Generar informe';
         refrescar();
     }
@@ -291,7 +276,6 @@
         numEl.textContent = n;
         hojaEl.textContent = esRanking() ? 1 : n;
         hojaLbl.textContent = (esRanking() || n === 1) ? 'hoja' : 'hojas';
-        todas.classList.toggle('on', sel.length === 0);
         // chips de las seleccionadas
         chips.innerHTML = '';
         sel.forEach(b => {

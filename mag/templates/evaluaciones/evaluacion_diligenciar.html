@@ -292,7 +292,6 @@ table.matriz tr.fila-solo-lectura .col-sub { opacity: .85; }
 {% block contenido %}
 <div class="seccion-titulo">
     <h1>Diligenciar evaluación</h1>
-    <span class="lead">Matriz tipo Excel — Pilares, indicadores y subindicadores</span>
 </div>
 
 <div class="matriz-meta">
@@ -315,6 +314,12 @@ table.matriz tr.fila-solo-lectura .col-sub { opacity: .85; }
         </strong>
     </div>
 </div>
+
+{% if not evaluacion.activa %}
+<div class="banner-permisos warn">
+    <span>Esta evaluación <strong>no cuenta en resultados</strong>: se puede diligenciar, pero no se muestra en el dashboard ni cuenta para el IMAG, los promedios por categoría ni el ranking.</span>
+</div>
+{% endif %}
 
 {% if usuario_es_superuser %}
 <div class="banner-permisos info">

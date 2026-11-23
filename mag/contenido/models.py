@@ -206,6 +206,15 @@ class Evaluacion(Fechas):
     observaciones = models.TextField(
         blank=True, default="", db_default="", verbose_name="Observaciones generales"
     )
+    # Interruptor de resultados: una evaluación inactiva se sigue pudiendo diligenciar, pero
+    # queda fuera de todo lo que se calcula o compara (dashboard interno, reporte público,
+    # IMAG, promedios por categoría, ranking e informes). `db_default` por la misma razón
+    # que `observaciones`: el código anterior puede seguir insertando durante el despliegue.
+    activa = models.BooleanField(
+        default=True, db_default=True, verbose_name="Cuenta en resultados",
+        help_text="Si se desmarca, la evaluación no se muestra en el dashboard ni en los "
+                  "reportes y no cuenta para el IMAG, los promedios por categoría ni el ranking.",
+    )
 
     class Meta:
         verbose_name = "Evaluacion"

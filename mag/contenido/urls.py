@@ -84,6 +84,7 @@ urlpatterns = [
     path("evaluaciones/", views.EvaluacionListView.as_view(), name="evaluacion_list"),
     path("evaluaciones/nueva/", views.EvaluacionCreateView.as_view(), name="evaluacion_create"),
     path("evaluaciones/<int:pk>/diligenciar/", views.evaluacion_diligenciar, name="evaluacion_diligenciar"),
+    path("evaluaciones/<int:pk>/estado/", views.evaluacion_estado, name="evaluacion_estado"),
 
     # ------------------------------------------------------------ Periodos
     path("periodos/", views.PeriodoListView.as_view(), name="periodo_list"),

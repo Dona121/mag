@@ -29,12 +29,16 @@
     color: var(--gris-medio);
     border: 1px dashed var(--gris-medio);
 }
+/* Evaluación que no cuenta en resultados (fila atenuada) */
+tr.eval-inactiva td { color: var(--gris-medio); }
+tr.eval-inactiva .semaforo { opacity: .55; }
+.acciones-eval { display: flex; gap: 6px; align-items: center; }
+.acciones-eval form { margin: 0; }
 {% endblock %}
 
 {% block contenido %}
 <div class="seccion-titulo">
     <h1>Evaluaciones</h1>
-    <span class="lead">Listado de evaluaciones registradas por periodo y dependencia</span>
 </div>
 
 {% if not es_evaluador %}
@@ -57,7 +61,7 @@
         </thead>
         <tbody>
             {% for e in evaluaciones %}
-            <tr>
+            <tr{% if not e.activa %} class="eval-inactiva"{% endif %}>
                 <td><strong>{{ e.periodo }}</strong></td>
                 <td>{{ e.dependencia }}</td>
                 <td><span class="badge badge-azul">{{ e.modelo_evaluacion }}</span></td>
@@ -74,10 +78,24 @@
                 </td>
                 <td>{{ e.creado_en|date:"d M Y, H:i" }}</td>
                 <td>
-                    <a class="btn btn-sm btn-primario"
-                       href="{% url 'contenido:evaluacion_diligenciar' e.pk %}">
-                        Diligenciar
-                    </a>
+                    <div class="acciones-eval">
+                        <a class="btn btn-sm btn-primario"
+                           href="{% url 'contenido:evaluacion_diligenciar' e.pk %}">
+                            Diligenciar
+                        </a>
+                        {% if not es_evaluador %}
+                        <form method="post" action="{% url 'contenido:evaluacion_estado' e.pk %}">
+                            {% csrf_token %}
+                            {% if e.activa %}
+                                <input type="hidden" name="activa" value="0">
+                                <button type="submit" class="btn btn-sm btn-borde" title="Deja de contar en resultados">Excluir</button>
+                            {% else %}
+                                <input type="hidden" name="activa" value="1">
+                                <button type="submit" class="btn btn-sm btn-secundario" title="Vuelve a contar en resultados">Incluir</button>
+                            {% endif %}
+                        </form>
+                        {% endif %}
+                    </div>
                 </td>
             </tr>
             {% empty %}

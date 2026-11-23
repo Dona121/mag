@@ -192,8 +192,12 @@ def _eval_kwargs(categoria, modelo):
     una misma versión puede tener varias estructuras (varios ModeloEvaluacion para
     distintos grupos de dependencias), así que al elegir una versión entran TODAS sus
     estructuras.
+
+    Siempre incluye `evaluacion__activa=True`: una evaluación inactiva no entra en ningún
+    resultado (IMAG, promedios por categoría, ranking, variaciones, reportes) ni hace
+    aparecer su periodo o su dependencia en los filtros.
     """
-    kw = {}
+    kw = {"evaluacion__activa": True}
     if categoria is not None and categoria is not TODAS_CATEGORIAS:
         kw["evaluacion__categoria"] = categoria
     if modelo is not None:
@@ -489,10 +493,12 @@ def _filtra_resultados(periodo, dependencia, pilar=None, indicador=None):
 
     La dependencia + periodo ya acotan a una única evaluación (constraint
     unique(periodo, dependencia)), así que no hace falta filtrar por categoria/modelo.
+    Si esa evaluación está inactiva no devuelve nada (la dependencia sale sin datos).
     """
     qs = EvaluacionResultado.objects.filter(
         evaluacion__periodo=periodo,
         evaluacion__dependencia=dependencia,
+        evaluacion__activa=True,
     )
     if pilar is not None:
         qs = qs.filter(subindicador__indicador__pilar=pilar)
@@ -772,12 +778,15 @@ def _resolver_dependencia_contexto(request, solo_publicos=False):
     actual, anterior, comparar_raw = _resolver_actual_anterior(periodos, request)
 
     if categoria:
-        dep_qs = Dependencia.objects.filter(**_eval_kwargs(categoria, modelo))
+        # Un solo filter(): todas las condiciones las debe cumplir la MISMA evaluación
+        # (con filter() encadenados sobre la relación inversa podían cumplirlas evaluaciones
+        # distintas, p. ej. una activa de otro año y una inactiva de la vigencia elegida).
+        kw = _eval_kwargs(categoria, modelo)
         if vigencia is not None:
-            dep_qs = dep_qs.filter(evaluacion__periodo__vigencia=vigencia)
+            kw["evaluacion__periodo__vigencia"] = vigencia
         if solo_publicos:
-            dep_qs = dep_qs.filter(evaluacion__periodo__publico=True)
-        dependencias = list(dep_qs.distinct().order_by("nombre"))
+            kw["evaluacion__periodo__publico"] = True
+        dependencias = list(Dependencia.objects.filter(**kw).distinct().order_by("nombre"))
     else:
         dependencias = []
     dependencia = _resolver(dependencias, request.GET.get("dependencia")) or (dependencias[0] if dependencias else None)
@@ -1279,7 +1288,8 @@ def reporte_generar(request):
     for dep in deps:
         ev = (
             Evaluacion.objects
-            .filter(dependencia=dep, periodo=periodo, modelo_evaluacion__version=modelo)
+            .filter(dependencia=dep, periodo=periodo, modelo_evaluacion__version=modelo,
+                    activa=True)
             .select_related("periodo", "dependencia", "modelo_evaluacion", "categoria")
             .first()
         )
@@ -1805,6 +1815,31 @@ class EvaluacionListView(LoginRequiredMixin, ListView):
             .annotate(suma_ponderacion=Sum("evaluacionresultado__ponderacion"))
             .order_by("-creado_en")
         )
+
+
+@login_required
+def evaluacion_estado(request, pk):
+    """Incluye o excluye una evaluación de los resultados ("Cuenta en resultados";
+    POST `activa` = "1" / "0").
+
+    Recibe el estado deseado (no lo alterna), así un doble envío no lo revierte. Solo la
+    usa el equipo administrador: el rol Evaluador no tiene esta URL permitida.
+    """
+    evaluacion = get_object_or_404(
+        Evaluacion.objects.select_related("periodo", "dependencia"), pk=pk
+    )
+    if request.method == "POST" and request.POST.get("activa") in ("0", "1"):
+        activa = request.POST["activa"] == "1"
+        if evaluacion.activa != activa:
+            Evaluacion.objects.filter(pk=pk).update(activa=activa, actualizado_en=timezone.now())
+        if activa:
+            messages.success(request, "Evaluación «{}»: vuelve a contar en "
+                                      "resultados.".format(evaluacion))
+        else:
+            messages.success(request, "Evaluación «{}»: ya no cuenta en resultados (no se "
+                                      "muestra en el dashboard ni cuenta para IMAG, "
+                                      "categorías ni ranking).".format(evaluacion))
+    return redirect("contenido:evaluacion_list")
 
 
 class EvaluacionCreateView(LoginRequiredMixin, CreateView):

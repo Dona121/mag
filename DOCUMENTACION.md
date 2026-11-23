@@ -314,6 +314,7 @@ los 12.
 | `/evaluaciones/` | `EvaluacionListView` | Listado de evaluaciones (solo periodos activos) |
 | `/evaluaciones/nueva/` | `EvaluacionCreateView` | Crear evaluación (acceso por botón del listado, no por menú) |
 | `/evaluaciones/<pk>/diligenciar/` | `evaluacion_diligenciar` | Diligenciar matriz (bloqueada si el periodo está inactivo) |
+| `/evaluaciones/<pk>/estado/` | `evaluacion_estado` | POST `activa=1/0`: incluir/excluir la evaluación de los resultados |
 | `/periodos/` | `PeriodoListView` | Gestión de periodos (estado, vigencia, umbral, visibilidad) |
 | `/periodos/<pk>/activar/` | `periodo_activar` | Activar periodo — abre diligenciamiento (POST) |
 | `/periodos/<pk>/desactivar/` | `periodo_desactivar` | Desactivar periodo (POST) |
@@ -612,6 +613,26 @@ público, el reporte muestra el aviso correspondiente.
 32. **Se retiró la portada "Inicio"** del módulo General: `/` (destino del login) redirige al
     Dashboard y se eliminó `base/dashboard.html`. Las páginas que caían en la ruta por defecto
     "Inicio" ahora muestran la suya (Evaluaciones, Modelos, Cuenta).
+33. **"Cuenta en resultados" por evaluación** (campo `Evaluacion.activa`, migración 0022,
+    default `True` para las nuevas y las existentes). Una evaluación excluida se puede seguir
+    diligenciando, pero queda fuera de **todo** lo que se calcula o compara: dashboard interno,
+    reporte público, IMAG, promedio por categoría, ranking, variaciones e informes de Reportes
+    (por dependencia y ranking). El filtro vive en `_eval_kwargs` (por donde pasan todos los
+    cálculos) y en `_filtra_resultados` (desempeño de una dependencia). Se decidió a nivel de
+    **evaluación** (dependencia + periodo) y no de Periodo (apagaría a todas las dependencias),
+    Dependencia/DependenciaModelo (a todos los periodos) ni resultado (descuadraría el total
+    sobre 100). En `/evaluaciones/` cada fila tiene **Excluir / Incluir** (solo el equipo
+    administrador; el Evaluador no tiene la URL `evaluacion_estado`) y la fila excluida se ve
+    atenuada; al diligenciar sale un aviso. Para evaluaciones de periodos cerrados: reabrir el
+    periodo o usar el admin (filtro y casilla editable "Cuenta en resultados").
+34. **Sin textos de ayuda bajo los títulos** de Periodos, Evaluaciones, Reportes, Categorías,
+    Modelos, Diligenciar, Nueva evaluación y Vigencia y umbral (se conservan los que muestran
+    datos: "Pilar: …", "Modelo: …", "Usuario: …").
+35. **Reportes:** se quitó la fila "Todas - una hoja por cada una / Estado por defecto…" de la
+    lista de dependencias (sin marcar ninguna se siguen generando todas).
+36. **Dashboard interno:** sin la franja superior ("Todos los periodos", dependencia, periodo);
+    el botón **Ver reporte público** quedó a la derecha, en la línea de las pestañas.
+37. **Sin pie de página** ("© … Gobernación de Sucre - Modelo de Alta Gerencia") en el panel.
 
 ---
 
@@ -621,9 +642,9 @@ La disponibilidad de las evaluaciones se controla a **nivel de periodo** con el
 booleano `Periodo.activo` (default `True`). Activar/desactivar un periodo abre o
 cierra **todas sus evaluaciones** de una vez, sin borrar información.
 
-- **Listados operativos** (`EvaluacionListView` y `ultimas_evaluaciones` +
-  total del dashboard) muestran **solo evaluaciones de periodos activos**
-  (`filter(periodo__activo=True)`).
+- **Listado operativo** (`EvaluacionListView`) muestra **solo evaluaciones de
+  periodos activos** (`filter(periodo__activo=True)`). Para incluir/excluir de los
+  resultados una evaluación de un periodo cerrado, se reabre el periodo o se usa el admin.
 - **Diligenciamiento**: `evaluacion_diligenciar` **bloquea** (redirige al
   listado con aviso) si el periodo está inactivo.
 - **Creación**: `EvaluacionCreateView` solo ofrece periodos activos en el
@@ -642,8 +663,10 @@ cierra **todas sus evaluaciones** de una vez, sin borrar información.
 - **Convención**: toda consulta/funcionalidad nueva sobre evaluaciones asume
   **solo periodos activos** por defecto, salvo que se pida incluir inactivos.
 
-> Nota: el antiguo campo `Evaluacion.activa` se retiró (migración
-> `0010_remove_evaluacion_activa`); el control de disponibilidad es por periodo.
+> Nota: el antiguo campo `Evaluacion.activa` se retiró en la migración
+> `0010_remove_evaluacion_activa`. En nov-2026 se volvió a crear con **otro significado**
+> (migración 0022): ya no abre/cierra el diligenciamiento (eso sigue siendo `Periodo.activo`),
+> sino que indica si la evaluación **cuenta en resultados** (ver bitácora, punto 33).
 
 ---
 
@@ -1050,6 +1073,7 @@ almacenamiento estático sin *manifest* (no exige `collectstatic`).
 | `test_observaciones_generales.py` | Observaciones generales: se guardan sin puntajes, no pisan el aporte de otra persona, aviso de observación de subindicador descartada, login/permisos y salida en Excel/PDF |
 | `test_reporte_ranking.py` | Reporte de Ranking: estructura de la hoja (nombre = periodo, versión en fila 1, cabecera), orden y desempate, coincidencia con el dashboard, "Todas las categorías", puesto real con dependencias marcadas, evaluada sin resultados, y que el informe por dependencia no cambia |
 | `test_inicio_retirado.py` | Sin portada "Inicio": `/` y el login llevan al Dashboard (admin y evaluador), el menú no la muestra y sin sesión pide login |
+| `test_evaluacion_activa.py` | "Cuenta en resultados": nace incluida; excluida sale del IMAG/promedio de categoría, ranking, desempeño, filtros, dashboard interno, reporte público y reporte de ranking; Excluir/Incluir solo para administradores (idempotente, solo POST); avisos en listado y diligenciar |
 
 Detalle técnico (settings de test, notas de fidelidad) en `NOTAS_TECNICAS.md`, Parte VII.
 
