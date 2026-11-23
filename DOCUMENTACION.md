@@ -633,6 +633,11 @@ público, el reporte muestra el aviso correspondiente.
 36. **Dashboard interno:** sin la franja superior ("Todos los periodos", dependencia, periodo);
     el botón **Ver reporte público** quedó a la derecha, en la línea de las pestañas.
 37. **Sin pie de página** ("© … Gobernación de Sucre - Modelo de Alta Gerencia") en el panel.
+38. **Informe Excel por dependencia más sobrio:** sin paneles inmovilizados, sin sombreado verde
+    en la columna de pilares ni en la fila de total, y todo el texto en **negro** (`NEGRO`):
+    encabezado (Categoría, Dependencia, Periodo, Versión), pilares, indicadores, fila de total y
+    observaciones generales. Se mantienen el título y la cabecera de la tabla (verde oscuro con
+    letra blanca). El PDF no cambia.
 
 ---
 
@@ -998,8 +1003,9 @@ Ponderación | Observaciones**, cabecera de 2 filas, **logo de Planeación** (qu
   combinadas** con el puntaje (no hay columna de puntaje consolidado, igual que en la evaluación).
 - **Fila de total al final**: **"PUNTAJE TOTAL DE LA DEPENDENCIA"** (rótulo alineado a la **izquierda**)
   con el puntaje total = **suma de la ponderación** de todos los subindicadores (`_total_ponderado`),
-  **redondeado a 2 decimales** (half-up), en la columna Ponderación. Resaltada en **verde bajo**
-  (`VERDE_CLARO`/`RGB_PILAR`) y **negrilla**; en el PDF lleva todos los bordes.
+  **redondeado a 2 decimales** (half-up), en la columna Ponderación, en **negrilla**. En el PDF
+  va resaltada en **verde bajo** (`RGB_PILAR`) con todos los bordes; en el Excel, sin relleno y en
+  negro (bitácora, punto 38).
 - **Pesos** con **2 decimales**; puntaje/ponderación con el filtro min2/max5.
 - **PDF con tipografía Montserrat** (TTF embebido con `add_font`; *fallback* a Helvetica si no se
   encuentra la fuente) y **pie de página** con la **fecha de generación** (izquierda) y "Página N de
@@ -1067,7 +1073,7 @@ almacenamiento estático sin *manifest* (no exige `collectstatic`).
 | `test_periodos.py` | Activar/desactivar, publicar/despublicar, umbral/vigencia (solo por POST) |
 | `test_acceso.py` | Login requerido, restricciones del rol Evaluador, reporte público anónimo y generación Excel/PDF |
 | `test_modelos_orm.py` | Borrado + cascada y restricciones de integridad (unique, `clean()`) a nivel ORM |
-| `test_reporte_totales.py` | Fidelidad del informe: ponderaciones y fila de total del Excel = BD; Excel y PDF se generan |
+| `test_reporte_totales.py` | Fidelidad del informe: ponderaciones y fila de total del Excel = BD; Excel y PDF se generan; formato del Excel (sin paneles fijos ni relleno verde, texto en negro) |
 | `test_dashboard_navegacion.py` | Las pestañas del dashboard interno y del reporte público arrastran los filtros (GET) |
 | `test_imag_estructuras_mixtas.py` | IMAG por categoría con estructuras de pesos distintos: el pilar no supera su peso, se promedian %, categoría homogénea sin cambios y ranking por pilar en la misma escala |
 | `test_observaciones_generales.py` | Observaciones generales: se guardan sin puntajes, no pisan el aporte de otra persona, aviso de observación de subindicador descartada, login/permisos y salida en Excel/PDF |

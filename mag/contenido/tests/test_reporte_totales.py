@@ -138,6 +138,22 @@ class ReporteTotalesTests(BaseMagTestCase):
         # el total es realmente la suma (9 + 7 = 16), no un valor suelto
         self.assertAlmostEqual(valores[0], 16.0, places=5)
 
+    def test_formato_excel_sin_paneles_fijos_ni_relleno_verde(self):
+        """Paneles libres (sin inmovilizar), pilares y fila total sin sombreado, y el
+        encabezado (Categoría, Dependencia, Periodo, Versión) en negro."""
+        ws = load_workbook(BytesIO(self._generar("excel").content)).worksheets[0]
+        self.assertIsNone(ws.freeze_panes)
+        fila_total = next(r for r in ws.iter_rows() if r[0].value == TOTAL_LBL)
+        pilares = [r[0] for r in ws.iter_rows(min_row=9) if r[0].value and "(peso" in str(r[0].value)]
+        self.assertTrue(pilares)
+        for cell in list(fila_total) + pilares:
+            self.assertNotEqual(cell.fill.fill_type, "solid", cell.coordinate)
+        for cell in [fila_total[0]] + pilares:                 # su texto, en negro
+            self.assertEqual(cell.font.color.rgb, "00000000", cell.coordinate)
+        for fila in range(2, 6):
+            for col in (1, 2):
+                self.assertEqual(ws.cell(fila, col).font.color.rgb, "00000000")
+
     def test_generacion_no_se_rompe_excel_y_pdf(self):
         """El cambio de la fila de total no rompe ninguno de los dos formatos."""
         xls = self._generar("excel")

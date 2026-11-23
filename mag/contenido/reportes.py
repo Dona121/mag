@@ -31,10 +31,9 @@ from openpyxl.utils import get_column_letter
 # --- Paleta institucional (GUIA_DISEÑO.md) ---------------------------------
 VERDE_SUP = "0e4d2a"
 VERDE_PRIM = "109d39"
-VERDE_CLARO = "e3f4ea"
 AZUL = "0b72ab"
 GRIS_CLARO = "dfe0e1"
-GRIS_OSC = "5a595d"
+NEGRO = "000000"  # texto del Excel: negro (no gris)
 BLANCO = "ffffff"
 
 # equivalentes RGB para fpdf2
@@ -227,7 +226,6 @@ def _excel_hoja(ws, it, logo_png):
     thin = Side(style="thin", color=GRIS_CLARO)
     borde = Border(left=thin, right=thin, top=thin, bottom=thin)
     fill_head = PatternFill("solid", fgColor=VERDE_SUP)
-    fill_pilar = PatternFill("solid", fgColor=VERDE_CLARO)
     center = Alignment(horizontal="center", vertical="center", wrap_text=True)
     left = Alignment(horizontal="left", vertical="center", wrap_text=True)
 
@@ -241,8 +239,8 @@ def _excel_hoja(ws, it, logo_png):
         ("Versión", str(it["version"])),
     ]
     for i, (k, v) in enumerate(info, start=2):
-        ws.cell(i, 1, "{}:".format(k)).font = Font(bold=True, color=GRIS_OSC, size=10)
-        ws.cell(i, 2, v).font = Font(color=GRIS_OSC, size=10)
+        ws.cell(i, 1, "{}:".format(k)).font = Font(bold=True, color=NEGRO, size=10)
+        ws.cell(i, 2, v).font = Font(color=NEGRO, size=10)
     if logo_png:
         try:
             img = XLImage(BytesIO(logo_png))  # BytesIO nuevo por hoja (no se comparte)
@@ -311,11 +309,10 @@ def _excel_hoja(ws, it, logo_png):
                          "{}\n(peso {})".format(ind["nombre"], _pct(ind["peso"])), center, borde)
         _merge_v(ws, 1, pilar_ini, r - 1,
                  "{}\n(peso {})".format(pilar["nombre"], _pct(pilar["peso"])), center, borde,
-                 fill=fill_pilar)
+                 color=NEGRO)
 
-    # --- Fila de total: puntaje de la dependencia = suma de la ponderación ---
-    fill_total = PatternFill("solid", fgColor=VERDE_CLARO)  # verde bajo
-    font_total = Font(bold=True, size=10, color=VERDE_SUP)
+    # --- Fila de total: puntaje de la dependencia = suma de la ponderación (sin relleno) ---
+    font_total = Font(bold=True, size=10, color=NEGRO)
     ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=col_pond - 1)
     lbl = ws.cell(r, 1, "PUNTAJE TOTAL DE LA DEPENDENCIA")
     lbl.font = font_total
@@ -325,10 +322,8 @@ def _excel_hoja(ws, it, logo_png):
     ct.number_format = "0.00"  # puntaje total con exactamente 2 decimales
     ct.font = font_total
     ct.alignment = center
-    for c in range(1, n_cols + 1):  # relleno + borde en toda la fila (incl. celdas combinadas)
-        cell = ws.cell(r, c)
-        cell.fill = fill_total
-        cell.border = borde
+    for c in range(1, n_cols + 1):  # borde en toda la fila (incl. celdas combinadas)
+        ws.cell(r, c).border = borde
 
     # --- Observaciones generales de la evaluación (solo si hay texto) ---
     obs = it.get("observaciones", "")
@@ -341,7 +336,7 @@ def _excel_hoja(ws, it, logo_png):
         ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=n_cols)
         co = ws.cell(r, 1, obs)
         co.alignment = Alignment(horizontal="left", vertical="top", wrap_text=True)
-        co.font = Font(color=GRIS_OSC, size=10)
+        co.font = Font(color=NEGRO, size=10)
         # alto aproximado: ~150 caracteres por línea en el ancho combinado, 15 pt por línea
         lineas = sum(max(1, -(-len(p) // 150)) for p in obs.split("\n"))
         ws.row_dimensions[r].height = min(409, 15 * lineas + 6)
@@ -355,23 +350,19 @@ def _excel_hoja(ws, it, logo_png):
         ws.column_dimensions[get_column_letter(mes0 + mi)].width = 11
     ws.column_dimensions[get_column_letter(col_pond)].width = 13
     ws.column_dimensions[get_column_letter(col_obs)].width = 46
-    ws.freeze_panes = ws.cell(hr2 + 1, 1)
     ws.sheet_view.showGridLines = False
 
 
-def _merge_v(ws, col, r0, r1, texto, alignment, borde, fill=None):
+def _merge_v(ws, col, r0, r1, texto, alignment, borde, color=NEGRO):
     if r1 < r0:
         return
     if r1 > r0:
         ws.merge_cells(start_row=r0, start_column=col, end_row=r1, end_column=col)
     cell = ws.cell(r0, col, texto)
     cell.alignment = alignment
-    cell.font = Font(bold=True, size=10, color=(VERDE_SUP if fill is not None else GRIS_OSC))
+    cell.font = Font(bold=True, size=10, color=color)
     for rr in range(r0, r1 + 1):
-        c = ws.cell(rr, col)
-        c.border = borde
-        if fill is not None:
-            c.fill = fill
+        ws.cell(rr, col).border = borde
 
 
 # ===========================================================================

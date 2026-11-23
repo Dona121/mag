@@ -1026,7 +1026,7 @@ python manage.py test contenido --settings=mag.settings_test
 | `test_periodos.py` | Activar/desactivar, publicar/despublicar y umbral/vigencia (solo por POST) |
 | `test_acceso.py` | Login requerido, restricciones del rol Evaluador (middleware deny-by-default), reporte público anónimo y generación de Excel/PDF |
 | `test_modelos_orm.py` | Borrado + cascada y restricciones de integridad (unique constraints, `clean()`) directamente sobre el ORM — el *Delete* que la capa web no expone |
-| `test_reporte_totales.py` | Fidelidad del informe Excel (ponderaciones y fila de total = BD) y generación Excel/PDF |
+| `test_reporte_totales.py` | Fidelidad del informe Excel (ponderaciones y fila de total = BD), formato (sin paneles fijos ni relleno verde, texto en negro) y generación Excel/PDF |
 | `test_dashboard_navegacion.py` | Arrastre de filtros (GET) en las pestañas del dashboard interno y del reporte público |
 | `test_imag_estructuras_mixtas.py` | Promedio por pilar en % de cumplimiento con estructuras de pesos distintos (no supera el peso; homogéneo sin cambios; ranking por pilar en la misma escala) |
 | `test_observaciones_generales.py` | Observaciones generales: se guardan sin puntajes, no pisan el aporte de otra persona, aviso de observación de subindicador descartada, permisos/login y salida en el informe Excel/PDF |
