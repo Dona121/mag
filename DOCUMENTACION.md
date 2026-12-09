@@ -1167,7 +1167,11 @@ Proyectos 30); el resto del árbol, los pesos y los puntajes no cambian.
 
 - **Aplica desde Julio - Agosto - Septiembre 2026.** La estructura [3] **no se modifica**: conserva
   su nombre, su árbol y las 7 evaluaciones de Abril - Mayo - Junio (segundo trimestre) con sus
-  resultados intactos; queda sin dependencias asignadas.
+  resultados intactos. Quedó **inactiva** y con las 7 dependencias vinculadas como
+  **inactivas** (registro histórico: en Modelos se ve quién la usó, pero no se usa para crear
+  evaluaciones; cada dependencia conserva un único vínculo activo, el de su estructura nueva).
+  Para corregir el segundo trimestre basta reabrir el periodo: la evaluación diligencia con la
+  estructura que tiene guardada y los usuarios conservan sus indicadores de la estructura [3].
 - Las 7 evaluaciones de Julio - Septiembre pasaron a su estructura nueva: resultados
   remapeados al subindicador equivalente, puntaje igual y ponderación recalculada con el peso
   nuevo (también el detalle mensual). Se eliminó el único resultado de un subindicador que
