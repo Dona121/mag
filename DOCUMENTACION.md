@@ -711,6 +711,11 @@ python mag/manage.py importar_periodo_v1 migracion/archivo.xlsx --commit  # escr
 python mag/manage.py ajustar_modelos_v2            # simula (ejecuta y revierte)
 python mag/manage.py ajustar_modelos_v2 --commit   # escribe
 
+# Separación de la estructura v2 de Educación/Infraestructura/... por el indicador de Regalías
+# (dic-2026; ya aplicado en producción; idempotente, ver sección 17.3)
+python mag/manage.py separar_v2_regalias            # simula
+python mag/manage.py separar_v2_regalias --commit   # escribe
+
 # Copia de seguridad de la BD a JSON (sin pg_dump) — restaurable con loaddata
 python mag/manage.py dumpdata --natural-foreign --natural-primary -e contenttypes \
     -e auth.Permission -e sessions --indent 1 -o backups/mag_supabase_AAAA-MM-DD_HHMM.json
@@ -1120,8 +1125,8 @@ repartió por partes iguales: pilares **40 / 30 / 30**, escalando de forma propo
 cada pilar (Reportes 7,50417 / 32,49583; Convocatorias 18 / 12; Metas 30). Totales:
 15,63 → 13,50 (Abril-Junio) y 8,82 → 3,75 (Julio-Septiembre).
 
-> Pendiente conocido (no tocado): la estructura [3] (Educación, Desarrollo Económico, …) suma
-> **99,6** en pesos de subindicadores.
+> Nota: en dic-2026 se verificó que la estructura [3] (Educación, Desarrollo Económico, …) suma
+> **100** en pesos de subindicadores (la observación anterior de 99,6 ya no aplica).
 
 ### 17.2. IMAG por categoría con estructuras de pesos distintos
 
@@ -1146,3 +1151,38 @@ Lo mismo aplica al **ranking/variaciones filtrados por pilar** (`_puntajes_por_d
 informes Excel/PDF ni las categorías homogéneas (toda la v1 y Categorías 1 y 2 de la v2 dan
 idéntico al decimal). Se descartó promediar los totales de las dependencias porque contaría
 como 0 los pilares no evaluados en el periodo (cambia, p. ej., Categoría 2 Julio-Septiembre).
+
+### 17.3. Separación por el indicador de Regalías (diciembre 2026; comando `separar_v2_regalias`)
+
+La estructura **[3] MAG v2 - (Educación, Desarrollo Economico, Infraestructura, Aguas de Sucre,
+Indersucre, Fondo Mixto y Energía)** se reparte en **tres estructuras nuevas**, todas versión 2.
+Solo cambia el indicador **Sistema General de Regalías** (peso 12, pilar Gerencia de los
+Proyectos 30); el resto del árbol, los pesos y los puntajes no cambian.
+
+| Estructura nueva | Dependencias | Contratación | Ejecución | Terminación |
+|---|---|---|---|---|
+| [25] MAG v2 - (Infraestructura y Energía) | Infraestructura, Energía | 5 | 5 | 2 |
+| [26] MAG v2 - (Educación, Desarrollo Económico, Aguas de Sucre e Indersucre) | esas 4 | — | 8 | 4 |
+| [27] MAG v2 - Fondo Mixto | Fondo Mixto | — | 12 | — |
+
+- **Aplica desde Julio - Agosto - Septiembre 2026.** La estructura [3] **no se modifica**: conserva
+  su nombre, su árbol y las 7 evaluaciones de Abril - Mayo - Junio (segundo trimestre) con sus
+  resultados intactos; queda sin dependencias asignadas.
+- Las 7 evaluaciones de Julio - Septiembre pasaron a su estructura nueva: resultados
+  remapeados al subindicador equivalente, puntaje igual y ponderación recalculada con el peso
+  nuevo (también el detalle mensual). Se eliminó el único resultado de un subindicador que
+  deja de aplicar: Contratación de Aguas de Sucre (100 puntos, 5,00 de ponderación).
+- `DependenciaModelo` de las 7 dependencias apunta a su estructura nueva (las evaluaciones que
+  se creen en adelante la usan) y los 10 usuarios con indicadores asignados recibieron los
+  equivalentes en las tres estructuras.
+- Totales Julio - Septiembre: Aguas de Sucre 61,43 → 59,27; Desarrollo Económico 43,76 → 44,86;
+  Indersucre 52,07 → 53,53; Educación 51,90 → 55,56; Fondo Mixto 56,50 → 62,63; Infraestructura
+  (64,42) y Energía (70,18) sin cambio.
+- Se mantuvo la **versión 2** (no v3): la versión es lo que agrupa y compara el dashboard; una v3
+  solo para estas dependencias partiría categorías, IMAG y ranking de Julio - Septiembre y
+  rompería Variaciones frente a Abril - Junio.
+- Comparación final contra la copia previa (`backups/mag_supabase_2026-12-09_1738.json` vs
+  `..._1742_despues.json`): nuevos 3 modelos, 12 pilares, 27 indicadores, 45 subindicadores y 57
+  criterios; 7 evaluaciones con nuevo modelo; 100 resultados remapeados (8 con ponderación
+  recalculada, puntajes sin cambio); 1 resultado y 3 detalles eliminados; **0 cambios** en las
+  evaluaciones de Abril - Mayo - Junio.
